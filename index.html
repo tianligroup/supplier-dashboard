@@ -23,7 +23,11 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:
 header{background:var(--accent);color:#fff;padding:16px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
 header h1{margin:0;font-size:20px}
 header .sub{font-size:12px;opacity:.85}
-header button{background:#fff;color:var(--accent);border:0;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer}
+#langSwitch{display:inline-flex;border:1px solid rgba(255,255,255,.6);border-radius:6px;overflow:hidden;margin-right:10px}
+#langSwitch button{background:transparent;color:#fff;border:0;border-radius:0;padding:8px 12px;font-weight:bold;cursor:pointer}
+#langSwitch button[aria-pressed="true"]{background:#fff;color:var(--accent)}
+.hdr-right{display:flex;align-items:center}
+header #refreshBtn{background:#fff;color:var(--accent);border:0;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer}
 main{max-width:1400px;margin:0 auto;padding:16px 24px 48px}
 .filters{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:16px}
 .filters label{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
@@ -67,70 +71,67 @@ ul.notes{margin:8px 0 0;padding-left:18px}
 <body>
 <header>
   <div>
-    <h1>Supplier Profiling Dashboard</h1>
-    <div class="sub">Invent Fortune Sdn Bhd · Raw material purchases · <span id="loadedAt">loading data…</span> · changes in the Google Sheet show here within about 5 minutes</div>
+    <h1 data-i="title">Supplier Profiling Dashboard</h1>
+    <div class="sub"><span data-i="subtitle"></span> · <span id="loadedAt"></span> · <span data-i="delay"></span></div>
   </div>
-  <button id="refreshBtn" type="button">Refresh data</button>
+  <div class="hdr-right">
+    <div id="langSwitch" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button><button type="button" data-lang="zh">中文</button><button type="button" data-lang="ms">BM</button>
+    </div>
+    <button id="refreshBtn" type="button" data-i="refresh">Refresh data</button>
+  </div>
 </header>
 <main>
   <div id="statusBox"></div>
 
   <section class="filters" aria-label="Filters">
-    <label>From month<select id="fFrom"></select></label>
-    <label>To month<select id="fTo"></select></label>
-    <label>Material group<select id="fGroup"><option value="">All materials</option></select></label>
-    <label>Find supplier<input id="fSearch" type="search" placeholder="Type a name"></label>
+    <label><span data-i="fFrom"></span><select id="fFrom"></select></label>
+    <label><span data-i="fTo"></span><select id="fTo"></select></label>
+    <label><span data-i="fGroup"></span><select id="fGroup"><option value=""></option></select></label>
+    <label><span data-i="fSearch"></span><input id="fSearch" type="search" data-ph="searchPh"></label>
   </section>
 
   <section class="kpis" id="kpis"></section>
 
   <div class="grid">
     <section class="card">
-      <h2>Monthly intake by supplier</h2>
-      <p class="desc">Net weight received (tonnes). Top 5 suppliers for the selected period, the rest grouped as Other.</p>
+      <h2 data-i="intake_h"></h2>
+      <p class="desc" data-i="intake_d"></p>
       <div class="legendrow" id="intakeLegend"></div>
       <div class="chartbox"><canvas id="intakeChart"></canvas></div>
     </section>
     <section class="card">
-      <h2>Average buying price</h2>
-      <p class="desc">Weighted average price paid (RM per kg) each month, by material group. Groups with very little volume are hidden.</p>
+      <h2 data-i="price_h"></h2>
+      <p class="desc" data-i="price_d"></p>
       <div class="legendrow" id="priceLegend"></div>
       <div class="chartbox"><canvas id="priceChart"></canvas></div>
     </section>
   </div>
 
   <section class="card">
-    <h2>Supplier ranking</h2>
-    <p class="desc">Click a column to sort and a row to open the supplier's profile below. <b>Price vs market</b> compares what we paid this supplier with the average price for the same material in the same month (positive = more expensive). <b>Tier</b> is a provisional score from volume, regularity and price only; it will include quality once quality data is connected.</p>
+    <h2 data-i="rank_h"></h2>
+    <p class="desc" data-i="rank_d"></p>
     <div class="tablewrap"><table id="rankTable"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="card" id="detailCard">
-    <h2 id="detailTitle">Supplier profile</h2>
-    <p class="desc" id="detailDesc">Select a supplier in the ranking table.</p>
+    <h2 id="detailTitle"></h2>
+    <p class="desc" id="detailDesc"></p>
     <div class="detail-head" id="detailHead"></div>
     <div class="grid" style="margin-bottom:0">
-      <div><div class="legendrow"><span><i style="background:var(--series-1)"></i>Net weight (t)</span></div><div class="chartbox"><canvas id="detailVolChart"></canvas></div></div>
-      <div><div class="legendrow"><span><i style="background:var(--series-1)"></i>This supplier</span><span><i style="background:var(--other)"></i>Market average, same material and month</span></div><div class="chartbox"><canvas id="detailPriceChart"></canvas></div></div>
+      <div><div class="legendrow"><span><i style="background:var(--series-1)"></i><span data-i="leg_kg"></span></span></div><div class="chartbox"><canvas id="detailVolChart"></canvas></div></div>
+      <div><div class="legendrow"><span><i style="background:var(--series-1)"></i><span data-i="leg_this"></span></span><span><i style="background:var(--other)"></i><span data-i="leg_mkt"></span></span></div><div class="chartbox"><canvas id="detailPriceChart"></canvas></div></div>
     </div>
   </section>
 
   <section class="card">
-    <h2>Material quality</h2>
-    <div class="placeholder">
-      Quality data is not connected yet. Once the sorting and washing results are added to the Google Sheet, this section will show for each supplier:
-      <ul class="notes">
-        <li><b>Yield %</b>: clean output weight ÷ net weight bought</li>
-        <li><b>Contamination</b>: labels, caps, PVC, other plastics, dirt and water removed</li>
-        <li><b>Real cost per clean kg</b>: price paid ÷ yield</li>
-      </ul>
-      and the supplier tier will include quality.
-    </div>
+    <h2 data-i="quality_h"></h2>
+    <div class="placeholder" data-i="quality_b"></div>
   </section>
 
   <section class="card">
     <details>
-      <summary>Data notes</summary>
+      <summary data-i="notes_h"></summary>
       <div id="dataNotes"></div>
     </details>
   </section>
@@ -148,6 +149,126 @@ const SERIES = ['--series-1','--series-2','--series-3','--series-4','--series-5'
 const OTHER = getComputedStyle(document.documentElement).getPropertyValue('--other').trim();
 const MIN_PRICE_KG = 3000; // a month/group needs this much volume to show in the price chart
 
+/* ---------- Languages ---------- */
+const I18N = {
+en: {
+  _locale:'en-GB', _months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], _ym:(y,m,M)=>M[m-1]+' '+y,
+  title:'Supplier Profiling Dashboard', subtitle:'Invent Fortune Sdn Bhd · Raw material purchases',
+  loading:'loading data…', loadedAt:'data loaded {t}', notLoaded:'data not loaded',
+  delay:'changes in the Google Sheet show here within about 5 minutes', refresh:'Refresh data',
+  fFrom:'From month', fTo:'To month', fGroup:'Material group', allMat:'All materials', fSearch:'Find supplier', searchPh:'Type a name',
+  k_kg:'Net weight received', k_kg_n:'{n} purchase lines', k_val:'Purchase value', k_val_n:'Total (RM) column',
+  k_price:'Average price', k_price_n:'weighted by weight', k_sup:'Active suppliers', k_sup_n:'after merging name spellings',
+  k_top3:'Top 3 suppliers’ share', k_top3_n:'of net weight', k_unpaid:'No payment recorded', k_unpaid_n:'lines without date paid or reference',
+  intake_h:'Monthly intake by supplier', intake_d:'Net weight received (tonnes). Top 5 suppliers for the selected period, the rest grouped as Other.', other:'Other',
+  price_h:'Average buying price', price_d:'Weighted average price paid (RM per kg) each month, by material group. Groups with very little volume are hidden.',
+  rank_h:'Supplier ranking',
+  rank_d:'Click a column to sort and a row to open the supplier’s profile below. <b>Price vs market</b> compares what we paid this supplier with the average price for the same material in the same month (positive = more expensive). <b>Tier</b> is a provisional score from volume, regularity and price only; it will include quality once quality data is connected.',
+  c_tier:'Tier', c_sup:'Supplier', c_grp:'Main material', c_kg:'Net weight (t)', c_share:'Share', c_lines:'Loads', c_avgLoad:'Avg load (kg)', c_months:'Months supplied',
+  c_price:'Avg price (RM/kg)', c_pvm:'Price vs market', c_spend:'Value (RM)', c_pay:'Avg days to pay', c_unpaid:'No payment recorded (RM)', c_last:'Last delivery',
+  noMatch:'No suppliers match.', tierTip:'Provisional score {n}/100',
+  detail_h:'Supplier profile', detail_d:'Select a supplier in the ranking table.', spellings:'Spellings found in the purchase records:',
+  d_tier:'Tier', d_kg:'Net weight', d_loads:'Loads', d_months:'Months supplied', d_price:'Avg price', d_pvm:'Price vs market', d_mix:'Material mix',
+  leg_kg:'Net weight (t)', leg_this:'This supplier', leg_mkt:'Market average, same material and month', ds_kg:'Net weight', ds_mkt:'Market average',
+  unit_t:'t', total:'Total: {n} t', axis_t:'t', axis_price:'RM/kg',
+  quality_h:'Material quality',
+  quality_b:'Quality data is not connected yet. Once the sorting and washing results are added to the Google Sheet, this section will show for each supplier:<ul class="notes"><li><b>Yield %</b>: clean output weight ÷ net weight bought</li><li><b>Contamination</b>: labels, caps, PVC, other plastics, dirt and water removed</li><li><b>Real cost per clean kg</b>: price paid ÷ yield</li></ul>and the supplier tier will include quality.',
+  notes_h:'Data notes',
+  n_read:'{n} purchase lines read from the "{tab}" tab.', n_nomap:'The "{a}" or "{b}" tab was not found, so supplier spellings are not merged.',
+  n_unsup:'Supplier names not in the "{tab}" tab (shown as written; add them to the tab to merge spellings):',
+  n_unmat:'Descriptions not in the "{tab}" tab (counted as "Unmapped material"):', n_lines:'({n} lines)',
+  n_skip:'{n} rows skipped because the supplier name or net weight is missing.',
+  n_nodate:'{n} rows skipped because no valid Date In, Date Invoice or Month was found.',
+  n_noprice:'{n} lines have no price or total, so they count for weight but not for price.',
+  n_method:'Month is taken from Date In (or Date Invoice if Date In is missing). Price per kg uses Unit Price/KG (RM); if blank, Total (RM) ÷ Net Weight. "No payment recorded" means the line has neither a Date Paid nor a Transaction Reference.',
+  n_tier:'Provisional tier score (0 to 100): 45% volume rank, 35% share of months with deliveries, 20% price vs market. A = 60 or more, B = 40 to 59, C = below 40.',
+  info:'{a} new supplier spelling(s) and {b} new material description(s) are not in the mapping tabs yet. See Data notes at the bottom.',
+  err:'Could not read the Google Sheet ({e}). Check that the sheet is still published (File > Share > Publish to web) and that the "{tab}" tab has not been deleted and re-created.',
+  groups:{}
+},
+zh: {
+  _locale:'zh-CN', _months:null, _ym:(y,m)=>y+'年'+m+'月',
+  title:'供应商分析仪表板', subtitle:'Invent Fortune Sdn Bhd · 原料采购',
+  loading:'正在加载数据…', loadedAt:'数据更新于 {t}', notLoaded:'数据未加载',
+  delay:'Google 表格的修改约 5 分钟内会显示在这里', refresh:'刷新数据',
+  fFrom:'起始月份', fTo:'截止月份', fGroup:'物料类别', allMat:'全部物料', fSearch:'搜索供应商', searchPh:'输入名称',
+  k_kg:'收货净重', k_kg_n:'{n} 条采购记录', k_val:'采购金额', k_val_n:'依据 Total (RM) 栏',
+  k_price:'平均价格', k_price_n:'按重量加权', k_sup:'活跃供应商', k_sup_n:'已合并同一供应商的不同写法',
+  k_top3:'前三大供应商占比', k_top3_n:'占总净重', k_unpaid:'未记录付款', k_unpaid_n:'没有付款日期或交易编号的记录',
+  intake_h:'各供应商每月收货量', intake_d:'收货净重（吨）。显示所选期间的前五大供应商，其余归为“其他”。', other:'其他',
+  price_h:'平均采购价格', price_d:'每月各物料类别的加权平均采购价（RM/公斤）。数量很少的类别不显示。',
+  rank_h:'供应商排名',
+  rank_d:'点击栏目标题可排序，点击任一行可在下方查看该供应商的资料。<b>与市场价比较</b>：把付给该供应商的价格，与同月份同类物料的平均价格相比（正数表示较贵）。<b>等级</b>为暂定评分，目前只依据采购量、供货规律和价格；接入质量数据后会纳入质量。',
+  c_tier:'等级', c_sup:'供应商', c_grp:'主要物料', c_kg:'净重（吨）', c_share:'占比', c_lines:'车次', c_avgLoad:'平均每车（公斤）', c_months:'供货月数',
+  c_price:'平均价格（RM/公斤）', c_pvm:'与市场价比较', c_spend:'金额（RM）', c_pay:'平均付款天数', c_unpaid:'未记录付款（RM）', c_last:'最近交货日期',
+  noMatch:'没有符合条件的供应商。', tierTip:'暂定评分 {n}/100',
+  detail_h:'供应商资料', detail_d:'请在排名表中选择一个供应商。', spellings:'采购记录中出现的名称写法：',
+  d_tier:'等级', d_kg:'净重', d_loads:'车次', d_months:'供货月数', d_price:'平均价格', d_pvm:'与市场价比较', d_mix:'物料组成',
+  leg_kg:'净重（吨）', leg_this:'本供应商', leg_mkt:'市场平均价（同物料、同月份）', ds_kg:'净重', ds_mkt:'市场平均价',
+  unit_t:'吨', total:'合计：{n} 吨', axis_t:'吨', axis_price:'RM/公斤',
+  quality_h:'物料质量',
+  quality_b:'质量数据尚未接入。在 Google 表格加入分拣和清洗结果后，此部分将显示每个供应商的：<ul class="notes"><li><b>出成率 %</b>：清洗后净料重量 ÷ 采购净重</li><li><b>杂质</b>：去除的标签、瓶盖、PVC、其他塑料、泥沙和水分</li><li><b>每公斤净料实际成本</b>：采购价 ÷ 出成率</li></ul>届时供应商等级也会纳入质量因素。',
+  notes_h:'数据说明',
+  n_read:'已从“{tab}”工作表读取 {n} 条采购记录。', n_nomap:'找不到“{a}”或“{b}”工作表，因此没有合并供应商名称的不同写法。',
+  n_unsup:'以下供应商名称不在“{tab}”工作表中（按原样显示；加入该工作表即可合并）：',
+  n_unmat:'以下物料描述不在“{tab}”工作表中（计为“未分类物料”）：', n_lines:'（{n} 条）',
+  n_skip:'{n} 行因缺少供应商名称或净重而未计入。',
+  n_nodate:'{n} 行因找不到有效的 Date In、Date Invoice 或 Month 而未计入。',
+  n_noprice:'{n} 条记录没有价格或金额，只计入重量，不计入价格。',
+  n_method:'月份按 Date In 计算（若无则用 Date Invoice）。每公斤价格采用 Unit Price/KG (RM)；若空白，则以 Total (RM) ÷ Net Weight 计算。“未记录付款”指该记录既没有 Date Paid，也没有 Transaction Reference。',
+  n_tier:'暂定等级评分（0 至 100 分）：采购量排名占 45%，有交货的月份比例占 35%，与市场价比较占 20%。A = 60 分或以上，B = 40 至 59 分，C = 低于 40 分。',
+  info:'有 {a} 个新的供应商名称写法和 {b} 个新的物料描述尚未加入对照表，详见页面底部的“数据说明”。',
+  err:'无法读取 Google 表格（{e}）。请确认表格仍处于“发布到网络”状态（文件 > 共享 > 发布到网络），且“{tab}”工作表没有被删除后重新建立。',
+  groups:{'PET bottle bale':'PET 瓶砖','PET tray':'PET 吸塑托盘','PET flakes / crushed':'PET 片料／碎料','PET preform':'PET 瓶胚','PET other':'其他 PET','ABS':'ABS','Other plastic':'其他塑料','Non-plastic':'非塑料','Unmapped material':'未分类物料'}
+},
+ms: {
+  _locale:'ms-MY', _months:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'], _ym:(y,m,M)=>M[m-1]+' '+y,
+  title:'Papan Pemuka Profil Pembekal', subtitle:'Invent Fortune Sdn Bhd · Pembelian bahan mentah',
+  loading:'memuatkan data…', loadedAt:'data dimuatkan {t}', notLoaded:'data tidak dimuatkan',
+  delay:'perubahan dalam Google Sheet dipaparkan di sini dalam kira-kira 5 minit', refresh:'Muat semula data',
+  fFrom:'Dari bulan', fTo:'Hingga bulan', fGroup:'Kumpulan bahan', allMat:'Semua bahan', fSearch:'Cari pembekal', searchPh:'Taip nama',
+  k_kg:'Berat bersih diterima', k_kg_n:'{n} baris pembelian', k_val:'Nilai pembelian', k_val_n:'lajur Total (RM)',
+  k_price:'Harga purata', k_price_n:'berwajaran mengikut berat', k_sup:'Pembekal aktif', k_sup_n:'selepas menggabungkan ejaan nama',
+  k_top3:'Bahagian 3 pembekal teratas', k_top3_n:'daripada berat bersih', k_unpaid:'Tiada rekod bayaran', k_unpaid_n:'baris tanpa tarikh bayaran atau rujukan',
+  intake_h:'Penerimaan bulanan mengikut pembekal', intake_d:'Berat bersih diterima (tan). 5 pembekal teratas bagi tempoh dipilih, selebihnya dikumpulkan sebagai Lain-lain.', other:'Lain-lain',
+  price_h:'Harga belian purata', price_d:'Harga purata berwajaran yang dibayar (RM sekilogram) setiap bulan, mengikut kumpulan bahan. Kumpulan dengan isipadu yang sangat kecil tidak dipaparkan.',
+  rank_h:'Kedudukan pembekal',
+  rank_d:'Klik pada tajuk lajur untuk menyusun dan pada baris untuk membuka profil pembekal di bawah. <b>Harga berbanding pasaran</b> membandingkan harga yang kami bayar kepada pembekal ini dengan harga purata bahan yang sama dalam bulan yang sama (positif = lebih mahal). <b>Tahap</b> ialah skor sementara berdasarkan isipadu, kekerapan dan harga sahaja; kualiti akan diambil kira setelah data kualiti disambungkan.',
+  c_tier:'Tahap', c_sup:'Pembekal', c_grp:'Bahan utama', c_kg:'Berat bersih (tan)', c_share:'Bahagian', c_lines:'Muatan', c_avgLoad:'Purata muatan (kg)', c_months:'Bulan membekal',
+  c_price:'Harga purata (RM/kg)', c_pvm:'Harga berbanding pasaran', c_spend:'Nilai (RM)', c_pay:'Purata hari untuk bayar', c_unpaid:'Tiada rekod bayaran (RM)', c_last:'Penghantaran terakhir',
+  noMatch:'Tiada pembekal yang sepadan.', tierTip:'Skor sementara {n}/100',
+  detail_h:'Profil pembekal', detail_d:'Pilih pembekal dalam jadual kedudukan.', spellings:'Ejaan yang ditemui dalam rekod pembelian:',
+  d_tier:'Tahap', d_kg:'Berat bersih', d_loads:'Muatan', d_months:'Bulan membekal', d_price:'Harga purata', d_pvm:'Harga berbanding pasaran', d_mix:'Campuran bahan',
+  leg_kg:'Berat bersih (tan)', leg_this:'Pembekal ini', leg_mkt:'Purata pasaran, bahan dan bulan yang sama', ds_kg:'Berat bersih', ds_mkt:'Purata pasaran',
+  unit_t:'tan', total:'Jumlah: {n} tan', axis_t:'tan', axis_price:'RM/kg',
+  quality_h:'Kualiti bahan',
+  quality_b:'Data kualiti belum disambungkan. Setelah keputusan pengasingan dan pencucian ditambah ke Google Sheet, bahagian ini akan memaparkan bagi setiap pembekal:<ul class="notes"><li><b>Hasil %</b>: berat keluaran bersih ÷ berat bersih yang dibeli</li><li><b>Pencemaran</b>: label, penutup, PVC, plastik lain, kotoran dan air yang dibuang</li><li><b>Kos sebenar sekilogram bahan bersih</b>: harga dibayar ÷ hasil</li></ul>dan tahap pembekal akan mengambil kira kualiti.',
+  notes_h:'Nota data',
+  n_read:'{n} baris pembelian dibaca daripada tab "{tab}".', n_nomap:'Tab "{a}" atau "{b}" tidak ditemui, jadi ejaan pembekal tidak digabungkan.',
+  n_unsup:'Nama pembekal yang tiada dalam tab "{tab}" (dipaparkan seperti ditulis; tambahkannya ke tab untuk menggabungkan ejaan):',
+  n_unmat:'Keterangan yang tiada dalam tab "{tab}" (dikira sebagai "Bahan belum dipetakan"):', n_lines:'({n} baris)',
+  n_skip:'{n} baris dilangkau kerana nama pembekal atau berat bersih tiada.',
+  n_nodate:'{n} baris dilangkau kerana tiada Date In, Date Invoice atau Month yang sah.',
+  n_noprice:'{n} baris tiada harga atau jumlah, jadi dikira untuk berat tetapi tidak untuk harga.',
+  n_method:'Bulan diambil daripada Date In (atau Date Invoice jika Date In tiada). Harga sekilogram menggunakan Unit Price/KG (RM); jika kosong, Total (RM) ÷ Net Weight. "Tiada rekod bayaran" bermaksud baris itu tiada Date Paid dan tiada Transaction Reference.',
+  n_tier:'Skor tahap sementara (0 hingga 100): 45% kedudukan isipadu, 35% bahagian bulan yang ada penghantaran, 20% harga berbanding pasaran. A = 60 ke atas, B = 40 hingga 59, C = bawah 40.',
+  info:'{a} ejaan pembekal baharu dan {b} keterangan bahan baharu belum ada dalam tab pemetaan. Lihat Nota data di bahagian bawah.',
+  err:'Tidak dapat membaca Google Sheet ({e}). Pastikan sheet masih diterbitkan (File > Share > Publish to web) dan tab "{tab}" tidak dipadam lalu dicipta semula.',
+  groups:{'PET bottle bale':'Bal botol PET','PET tray':'Dulang PET','PET flakes / crushed':'Kepingan / hancuran PET','PET preform':'Praacuan PET','PET other':'PET lain-lain','ABS':'ABS','Other plastic':'Plastik lain','Non-plastic':'Bukan plastik','Unmapped material':'Bahan belum dipetakan'}
+}};
+let LANG = 'en';
+try { const q=new URLSearchParams(location.search).get('lang'); const s=localStorage.getItem('dashLang'); LANG = I18N[q]?q : I18N[s]?s : 'en'; } catch(e) {}
+const t = (k, v={}) => String(I18N[LANG][k] ?? I18N.en[k] ?? k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const gname = g => I18N[LANG].groups[g] || g;
+function applyStatic(){
+  document.documentElement.lang = LANG==='zh'?'zh-CN':LANG;
+  document.title = t('title')+' | Invent Fortune';
+  document.querySelectorAll('[data-i]').forEach(el=>{ el.innerHTML = t(el.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach(el=>{ el.placeholder = t(el.dataset.ph); });
+  document.querySelectorAll('#langSwitch button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lang===LANG));
+}
+function setLang(l){ LANG=l; try{localStorage.setItem('dashLang',l);}catch(e){} applyStatic(); if(RAW.length){ rebuildFilterLabels(); renderNotes(); render(); } else { document.getElementById('loadedAt').textContent=t(lastLoad.key,lastLoad.v); } if(lastLoad.key==='loadedAt') document.getElementById('loadedAt').textContent=t('loadedAt',{t:lastLoad.time.toLocaleString(I18N[LANG]._locale,{dateStyle:'medium',timeStyle:'short'})}); }
+
 /* ---------- Helpers ---------- */
 const norm = s => String(s ?? '').toUpperCase().replace(/\s+/g,' ').trim();
 const num = v => { if (v==null) return null; const s=String(v).replace(/[,\sRM]/g,''); if(s===''||s==='-') return null; const n=Number(s); return isFinite(n)?n:null; };
@@ -160,8 +281,7 @@ function parseDate(v){
   return null;
 }
 const ym = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const ymLabel = k => MONTHS[+k.slice(5)-1]+' '+k.slice(0,4);
+const ymLabel = k => { const L=I18N[LANG]; return L._ym(k.slice(0,4), +k.slice(5), L._months); };
 const fmt0 = n => n==null?'–':Math.round(n).toLocaleString('en-MY');
 const fmt1 = n => n==null?'–':n.toLocaleString('en-MY',{minimumFractionDigits:1,maximumFractionDigits:1});
 const fmt2 = n => n==null?'–':n.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -181,18 +301,18 @@ async function fetchTab(tab, required){
 }
 
 /* ---------- State ---------- */
-let RAW=[], NOTES={}, charts={}, sortKey='kg', sortDir=-1, selected=null;
+let RAW=[], NOTES={}, charts={}, sortKey='kg', sortDir=-1, selected=null, lastLoad={key:'loading',v:{}};
 
 async function load(){
-  document.getElementById('loadedAt').textContent='loading data…';
+  lastLoad={key:'loading',v:{}}; document.getElementById('loadedAt').textContent=t('loading');
   document.getElementById('statusBox').innerHTML='';
   try{
     const [p, sm, mm] = await Promise.all([fetchTab(TABS.purchases,true), fetchTab(TABS.suppliers,false), fetchTab(TABS.materials,false)]);
     build(p, sm||[], mm||[]);
-    document.getElementById('loadedAt').textContent='data loaded '+new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+    lastLoad={key:'loadedAt',time:new Date()}; document.getElementById('loadedAt').textContent=t('loadedAt',{t:lastLoad.time.toLocaleString(I18N[LANG]._locale,{dateStyle:'medium',timeStyle:'short'})});
   }catch(e){
-    document.getElementById('statusBox').innerHTML=`<div class="status err">Could not read the Google Sheet (${esc(e.message)}). Check that the sheet is still published (File > Share > Publish to web) and that the "${TABS.purchases}" tab has not been deleted and re-created.</div>`;
-    document.getElementById('loadedAt').textContent='data not loaded';
+    document.getElementById('statusBox').innerHTML=`<div class="status err">${esc(t('err',{e:e.message,tab:TABS.purchases}))}</div>`;
+    lastLoad={key:'notLoaded',v:{}}; document.getElementById('loadedAt').textContent=t('notLoaded');
   }
 }
 
@@ -229,21 +349,26 @@ function build(purchases, supMap, matMap){
   const months=[...new Set(RAW.map(r=>r.month))].sort();
   const fF=document.getElementById('fFrom'), fT=document.getElementById('fTo'), fG=document.getElementById('fGroup');
   const keepF=fF.value, keepT=fT.value, keepG=fG.value;
-  fF.innerHTML=fT.innerHTML=months.map(m=>`<option value="${m}">${ymLabel(m)}</option>`).join('');
+  fF.innerHTML=fT.innerHTML=months.map(m=>`<option value="${m}"></option>`).join('');
   fF.value=months.includes(keepF)?keepF:months[0]; fT.value=months.includes(keepT)?keepT:months[months.length-1];
   const groups=[...new Set(RAW.map(r=>r.grp))].sort((a,b)=>gi(a)-gi(b));
-  fG.innerHTML='<option value="">All materials</option>'+groups.map(g=>`<option>${esc(g)}</option>`).join('');
+  fG.innerHTML='<option value=""></option>'+groups.map(g=>`<option value="${esc(g)}"></option>`).join('');
   fG.value=groups.includes(keepG)?keepG:'';
+  rebuildFilterLabels();
   renderNotes();
   render();
+}
+function rebuildFilterLabels(){
+  document.querySelectorAll('#fFrom option, #fTo option').forEach(o=>o.textContent=ymLabel(o.value));
+  document.querySelectorAll('#fGroup option').forEach(o=>o.textContent= o.value? gname(o.value) : t('allMat'));
 }
 const gi = g => { const i=GROUP_ORDER.indexOf(g); return i<0?99:i; };
 
 function filtered(ignoreGroup){
-  const f=document.getElementById('fFrom').value, t=document.getElementById('fTo').value, g=document.getElementById('fGroup').value;
-  return RAW.filter(r=>r.month>=f && r.month<=t && (ignoreGroup || !g || r.grp===g));
+  const f=document.getElementById('fFrom').value, toM=document.getElementById('fTo').value, g=document.getElementById('fGroup').value;
+  return RAW.filter(r=>r.month>=f && r.month<=toM && (ignoreGroup || !g || r.grp===g));
 }
-function monthsBetween(f,t){ const out=[]; let [y,m]=f.split('-').map(Number); const [ty,tm]=t.split('-').map(Number); while(y<ty||(y===ty&&m<=tm)){ out.push(y+'-'+String(m).padStart(2,'0')); m++; if(m>12){m=1;y++;} } return out; }
+function monthsBetween(f,toM){ const out=[]; let [y,m]=f.split('-').map(Number); const [ty,tm]=toM.split('-').map(Number); while(y<ty||(y===ty&&m<=tm)){ out.push(y+'-'+String(m).padStart(2,'0')); m++; if(m>12){m=1;y++;} } return out; }
 
 /* market benchmark: weighted avg price per month+group across ALL suppliers */
 function benchmarks(rows){
@@ -266,8 +391,8 @@ function summarise(rows){
     s.grp.set(r.grp,(s.grp.get(r.grp)||0)+r.kg);
     by.set(r.sup,s);
   });
-  const f=document.getElementById('fFrom').value, t=document.getElementById('fTo').value;
-  const nMonths=monthsBetween(f,t).length;
+  const f=document.getElementById('fFrom').value, toM=document.getElementById('fTo').value;
+  const nMonths=monthsBetween(f,toM).length;
   const totalKg=rows.reduce((a,r)=>a+r.kg,0);
   const list=[...by.values()].map(s=>{
     const avgPrice=s.priceKg? s.priceV/s.priceKg : null;
@@ -299,12 +424,12 @@ function render(){
   const top3=[...list].sort((a,b)=>b.kg-a.kg).slice(0,3).reduce((a,s)=>a+s.share,0);
   const unpaid=rows.filter(r=>!r.paid).reduce((a,r)=>a+(r.spend||0),0);
   const k=[
-    ['Net weight received', fmt1(totalKg/1000)+' t', fmt0(rows.length)+' purchase lines'],
-    ['Purchase value', 'RM '+fmt0(spend), 'Total (RM) column'],
-    ['Average price', avgP==null?'–':'RM '+fmt2(avgP)+'/kg', 'weighted by weight'],
-    ['Active suppliers', fmt0(list.length), 'after merging name spellings'],
-    ['Top 3 suppliers\u2019 share', pct(top3), 'of net weight'],
-    ['No payment recorded', 'RM '+fmt0(unpaid), 'lines without date paid or reference'],
+    [t('k_kg'), fmt1(totalKg/1000)+' '+t('unit_t'), t('k_kg_n',{n:fmt0(rows.length)})],
+    [t('k_val'), 'RM '+fmt0(spend), t('k_val_n')],
+    [t('k_price'), avgP==null?'–':'RM '+fmt2(avgP)+'/kg', t('k_price_n')],
+    [t('k_sup'), fmt0(list.length), t('k_sup_n')],
+    [t('k_top3'), pct(top3), t('k_top3_n')],
+    [t('k_unpaid'), 'RM '+fmt0(unpaid), t('k_unpaid_n')],
   ];
   document.getElementById('kpis').innerHTML=k.map(([l,v,n])=>`<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`).join('');
   renderIntake(rows,list);
@@ -315,22 +440,22 @@ function render(){
 }
 
 function renderIntake(rows,list){
-  const f=document.getElementById('fFrom').value, t=document.getElementById('fTo').value;
-  const months=monthsBetween(f,t);
+  const f=document.getElementById('fFrom').value, toM=document.getElementById('fTo').value;
+  const months=monthsBetween(f,toM);
   const top=[...list].sort((a,b)=>b.kg-a.kg).slice(0,5).map(s=>s.sup);
   const series=[...top,'Other'];
   const data=series.map(()=>months.map(()=>0));
   rows.forEach(r=>{ const si=top.indexOf(r.sup); const i=si<0?5:si; const mi=months.indexOf(r.month); if(mi>=0) data[i][mi]+=r.kg/1000; });
   const colors=[...SERIES.slice(0,5),OTHER];
-  const ds=series.map((s,i)=>({label:s==='Other'?'Other':titleCase(s),data:data[i],backgroundColor:colors[i],borderColor:'#fff',borderWidth:{top:2},borderRadius:0,stack:'a'})).filter(d=>d.data.some(v=>v>0));
+  const ds=series.map((s,i)=>({label:s==='Other'?t('other'):titleCase(s),data:data[i],backgroundColor:colors[i],borderColor:'#fff',borderWidth:{top:2},borderRadius:0,stack:'a'})).filter(d=>d.data.some(v=>v>0));
   document.getElementById('intakeLegend').innerHTML=ds.map(d=>`<span><i style="background:${d.backgroundColor}"></i>${esc(d.label)}</span>`).join('');
-  drawChart('intakeChart','bar',{labels:months.map(ymLabel),datasets:ds},{stacked:true,unit:'t',dp:1});
+  drawChart('intakeChart','bar',{labels:months.map(ymLabel),datasets:ds},{stacked:true,unit:t('axis_t'),dp:1});
 }
 
 function renderPrice(){
   const rows=filtered(true);
-  const f=document.getElementById('fFrom').value, t=document.getElementById('fTo').value;
-  const months=monthsBetween(f,t);
+  const f=document.getElementById('fFrom').value, toM=document.getElementById('fTo').value;
+  const months=monthsBetween(f,toM);
   const agg=new Map();
   rows.forEach(r=>{ if(r.price==null) return; const k=r.grp+'|'+r.month; const o=agg.get(k)||{kg:0,v:0}; o.kg+=r.kg; o.v+=r.kg*r.price; agg.set(k,o); });
   const g=document.getElementById('fGroup').value;
@@ -338,56 +463,56 @@ function renderPrice(){
   let groups=[...grpTotals.entries()].filter(([gr,kg])=>kg>=MIN_PRICE_KG*3 && gr!=='Unmapped material').sort((a,b)=>gi(a[0])-gi(b[0])).map(x=>x[0]);
   if(g) groups=groups.filter(x=>x===g);
   groups=groups.slice(0,3);
-  const ds=groups.map((gr)=>{ const c=SERIES[Math.min(gi(gr),7)]; return {label:gr,data:months.map(m=>{const o=agg.get(gr+'|'+m); return o&&o.kg>=MIN_PRICE_KG? o.v/o.kg : null;}),borderColor:c,backgroundColor:c,borderWidth:2,pointRadius:3,pointHoverRadius:5,spanGaps:true,tension:0}; });
+  const ds=groups.map((gr)=>{ const c=SERIES[Math.min(gi(gr),7)]; return {label:gname(gr),data:months.map(m=>{const o=agg.get(gr+'|'+m); return o&&o.kg>=MIN_PRICE_KG? o.v/o.kg : null;}),borderColor:c,backgroundColor:c,borderWidth:2,pointRadius:3,pointHoverRadius:5,spanGaps:true,tension:0}; });
   document.getElementById('priceLegend').innerHTML=ds.map(d=>`<span><i style="background:${d.borderColor}"></i>${esc(d.label)}</span>`).join('');
-  drawChart('priceChart','line',{labels:months.map(ymLabel),datasets:ds},{unit:'RM/kg',dp:2,prefix:'RM '});
+  drawChart('priceChart','line',{labels:months.map(ymLabel),datasets:ds},{unit:t('axis_price'),dp:2,prefix:'RM '});
 }
 
 const COLS=[
-  {k:'tier',l:'Tier',f:s=>`<span class="tier ${s.tier}" title="Provisional score ${(s.score*100).toFixed(0)}/100">${s.tier}</span>`},
-  {k:'sup',l:'Supplier',f:s=>esc(titleCase(s.sup)),c:'l'},
-  {k:'mainGrp',l:'Main material',f:s=>esc(s.mainGrp),c:'l'},
-  {k:'kg',l:'Net weight (t)',f:s=>fmt1(s.kg/1000)},
-  {k:'share',l:'Share',f:s=>pct(s.share)},
-  {k:'lines',l:'Loads',f:s=>fmt0(s.lines)},
-  {k:'avgLoad',l:'Avg load (kg)',f:s=>fmt0(s.avgLoad)},
-  {k:'months',l:'Months supplied',f:s=>s.months},
-  {k:'avgPrice',l:'Avg price (RM/kg)',f:s=>fmt2(s.avgPrice)},
-  {k:'pvm',l:'Price vs market',f:s=>s.pvm==null?'–':`<span class="${s.pvm>0.005?'pos':s.pvm<-0.005?'neg':''}">${s.pvm>0?'+':''}${(s.pvm*100).toFixed(1)}%</span>`},
-  {k:'spend',l:'Value (RM)',f:s=>fmt0(s.spend)},
-  {k:'payDays',l:'Avg days to pay',f:s=>s.payDays==null?'–':fmt0(s.payDays)},
-  {k:'unpaid',l:'No payment recorded (RM)',f:s=>s.unpaid?fmt0(s.unpaid):'–'},
-  {k:'last',l:'Last delivery',f:s=>s.last? s.last.toLocaleDateString('en-GB'):'–'},
+  {k:'tier',l:'c_tier',f:s=>`<span class="tier ${s.tier}" title="${t('tierTip',{n:(s.score*100).toFixed(0)})}">${s.tier}</span>`},
+  {k:'sup',l:'c_sup',f:s=>esc(titleCase(s.sup)),c:'l'},
+  {k:'mainGrp',l:'c_grp',f:s=>esc(gname(s.mainGrp)),c:'l'},
+  {k:'kg',l:'c_kg',f:s=>fmt1(s.kg/1000)},
+  {k:'share',l:'c_share',f:s=>pct(s.share)},
+  {k:'lines',l:'c_lines',f:s=>fmt0(s.lines)},
+  {k:'avgLoad',l:'c_avgLoad',f:s=>fmt0(s.avgLoad)},
+  {k:'months',l:'c_months',f:s=>s.months},
+  {k:'avgPrice',l:'c_price',f:s=>fmt2(s.avgPrice)},
+  {k:'pvm',l:'c_pvm',f:s=>s.pvm==null?'–':`<span class="${s.pvm>0.005?'pos':s.pvm<-0.005?'neg':''}">${s.pvm>0?'+':''}${(s.pvm*100).toFixed(1)}%</span>`},
+  {k:'spend',l:'c_spend',f:s=>fmt0(s.spend)},
+  {k:'payDays',l:'c_pay',f:s=>s.payDays==null?'–':fmt0(s.payDays)},
+  {k:'unpaid',l:'c_unpaid',f:s=>s.unpaid?fmt0(s.unpaid):'–'},
+  {k:'last',l:'c_last',f:s=>s.last? s.last.toLocaleDateString('en-GB'):'–'},
 ];
 function renderTable(list){
   const th=document.querySelector('#rankTable thead');
-  th.innerHTML='<tr>'+COLS.map(c=>`<th data-k="${c.k}" class="${c.c||''}">${c.l}${sortKey===c.k?(sortDir<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
+  th.innerHTML='<tr>'+COLS.map(c=>`<th data-k="${c.k}" class="${c.c||''}">${t(c.l)}${sortKey===c.k?(sortDir<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
   th.querySelectorAll('th').forEach(el=>el.onclick=()=>{const k=el.dataset.k; if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=(k==='sup'||k==='mainGrp')?1:-1;} render();});
   const key=sortKey==='tier'?'score':sortKey;
   list.sort((a,b)=>{const x=a[key],y=b[key]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (typeof x==='string'? x.localeCompare(y): x-y)*sortDir;});
   const tb=document.querySelector('#rankTable tbody');
-  tb.innerHTML=list.map(s=>`<tr data-s="${esc(s.sup)}" class="${s.sup===selected?'sel':''}">`+COLS.map(c=>`<td class="${c.c||''}">${c.f(s)}</td>`).join('')+'</tr>').join('') || `<tr><td colspan="${COLS.length}" class="l muted">No suppliers match.</td></tr>`;
+  tb.innerHTML=list.map(s=>`<tr data-s="${esc(s.sup)}" class="${s.sup===selected?'sel':''}">`+COLS.map(c=>`<td class="${c.c||''}">${c.f(s)}</td>`).join('')+'</tr>').join('') || `<tr><td colspan="${COLS.length}" class="l muted">${t('noMatch')}</td></tr>`;
   tb.querySelectorAll('tr[data-s]').forEach(tr=>tr.onclick=()=>{selected=tr.dataset.s; render(); document.getElementById('detailCard').scrollIntoView({behavior:'smooth'});});
 }
 
 function renderDetail(list){
   const s=list.find(x=>x.sup===selected);
   const head=document.getElementById('detailHead');
-  if(!s){ document.getElementById('detailTitle').textContent='Supplier profile'; document.getElementById('detailDesc').textContent='Select a supplier in the ranking table.'; head.innerHTML=''; drawChart('detailVolChart','bar',{labels:[],datasets:[]},{}); drawChart('detailPriceChart','line',{labels:[],datasets:[]},{}); return; }
+  if(!s){ document.getElementById('detailTitle').textContent=t('detail_h'); document.getElementById('detailDesc').textContent=t('detail_d'); head.innerHTML=''; drawChart('detailVolChart','bar',{labels:[],datasets:[]},{}); drawChart('detailPriceChart','line',{labels:[],datasets:[]},{}); return; }
   document.getElementById('detailTitle').textContent=titleCase(s.sup);
-  document.getElementById('detailDesc').innerHTML='Spellings found in the purchase records: '+s.names.map(esc).join(' · ');
+  document.getElementById('detailDesc').innerHTML=esc(t('spellings'))+' '+s.names.map(esc).join(' · ');
   const rows=filtered(false).filter(r=>r.sup===s.sup);
   const mix=new Map(); rows.forEach(r=>mix.set(r.grp,(mix.get(r.grp)||0)+r.kg));
-  head.innerHTML=`<span>Tier <span class="tier ${s.tier}">${s.tier}</span></span><span>Net weight <b>${fmt1(s.kg/1000)} t</b> (${pct(s.share)})</span><span>Loads <b>${s.lines}</b></span><span>Months supplied <b>${s.months}</b></span><span>Avg price <b>RM ${fmt2(s.avgPrice)}/kg</b></span><span>Price vs market <b>${s.pvm==null?'–':(s.pvm>0?'+':'')+(s.pvm*100).toFixed(1)+'%'}</b></span><span>Material mix: ${[...mix.entries()].sort((a,b)=>b[1]-a[1]).map(([g,kg])=>esc(g)+' '+pct(kg/s.kg)).join(', ')}</span>`;
-  const f=document.getElementById('fFrom').value, t=document.getElementById('fTo').value; const months=monthsBetween(f,t);
+  head.innerHTML=`<span>${t('d_tier')} <span class="tier ${s.tier}">${s.tier}</span></span><span>${t('d_kg')} <b>${fmt1(s.kg/1000)} ${t('unit_t')}</b> (${pct(s.share)})</span><span>${t('d_loads')} <b>${s.lines}</b></span><span>${t('d_months')} <b>${s.months}</b></span><span>${t('d_price')} <b>RM ${fmt2(s.avgPrice)}/kg</b></span><span>${t('d_pvm')} <b>${s.pvm==null?'–':(s.pvm>0?'+':'')+(s.pvm*100).toFixed(1)+'%'}</b></span><span>${t('d_mix')}: ${[...mix.entries()].sort((a,b)=>b[1]-a[1]).map(([g,kg])=>esc(gname(g))+' '+pct(kg/s.kg)).join(', ')}</span>`;
+  const f=document.getElementById('fFrom').value, toM=document.getElementById('fTo').value; const months=monthsBetween(f,toM);
   const vol=months.map(m=>rows.filter(r=>r.month===m).reduce((a,r)=>a+r.kg,0)/1000);
-  drawChart('detailVolChart','bar',{labels:months.map(ymLabel),datasets:[{label:'Net weight',data:vol,backgroundColor:SERIES[0],borderRadius:{topLeft:4,topRight:4},borderSkipped:'bottom'}]},{unit:'t',dp:1});
+  drawChart('detailVolChart','bar',{labels:months.map(ymLabel),datasets:[{label:t('ds_kg'),data:vol,backgroundColor:SERIES[0],borderRadius:{topLeft:4,topRight:4},borderSkipped:'bottom'}]},{unit:t('axis_t'),dp:1});
   const bench=benchmarks(filtered(true));
   const own=months.map(m=>{const rr=rows.filter(r=>r.month===m&&r.price!=null); const kg=rr.reduce((a,r)=>a+r.kg,0); return kg? rr.reduce((a,r)=>a+r.kg*r.price,0)/kg : null;});
   const mkt=months.map(m=>{const rr=rows.filter(r=>r.month===m&&r.price!=null); let kg=0,v=0; rr.forEach(r=>{const b=bench.get(r.month+'|'+r.grp); if(b){kg+=r.kg; v+=r.kg*b;}}); return kg? v/kg : null;});
   drawChart('detailPriceChart','line',{labels:months.map(ymLabel),datasets:[
-    {label:'This supplier',data:own,borderColor:SERIES[0],backgroundColor:SERIES[0],borderWidth:2,pointRadius:3,spanGaps:false},
-    {label:'Market average',data:mkt,borderColor:OTHER,backgroundColor:OTHER,borderWidth:2,borderDash:[5,4],pointRadius:2,spanGaps:false}]},{unit:'RM/kg',dp:2,prefix:'RM '});
+    {label:t('leg_this'),data:own,borderColor:SERIES[0],backgroundColor:SERIES[0],borderWidth:2,pointRadius:3,spanGaps:false},
+    {label:t('ds_mkt'),data:mkt,borderColor:OTHER,backgroundColor:OTHER,borderWidth:2,borderDash:[5,4],pointRadius:2,spanGaps:false}]},{unit:t('axis_price'),dp:2,prefix:'RM '});
 }
 
 function drawChart(id,type,data,o){
@@ -398,7 +523,7 @@ function drawChart(id,type,data,o){
     interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false},tooltip:{callbacks:{
       label:c=>{const v=c.parsed.y; if(v==null) return null; return ` ${c.dataset.label}: ${o.prefix||''}${v.toLocaleString('en-MY',{minimumFractionDigits:o.dp??0,maximumFractionDigits:o.dp??0})}${o.prefix?'':' '+(o.unit||'')}`;},
-      footer:items=>{ if(!o.stacked) return ''; const t=items.reduce((a,i)=>a+(i.parsed.y||0),0); return 'Total: '+t.toLocaleString('en-MY',{maximumFractionDigits:1})+' t'; }
+      footer:items=>{ if(!o.stacked) return ''; const tt=items.reduce((a,i)=>a+(i.parsed.y||0),0); return I18N[LANG].total.replace('{n}', tt.toLocaleString('en-MY',{maximumFractionDigits:1})); }
     }}},
     scales:{x:{stacked:!!o.stacked,grid:{display:false},ticks:{color:'#666',maxRotation:0,autoSkip:true}},
             y:{stacked:!!o.stacked,beginAtZero:type==='bar',grid:{color:'#ececec'},border:{display:false},ticks:{color:'#666'},title:{display:!!o.unit,text:o.unit||'',color:'#666'}}}
@@ -407,22 +532,25 @@ function drawChart(id,type,data,o){
 
 function renderNotes(){
   const n=NOTES, out=[];
-  out.push(`<p>${fmt0(n.total)} purchase lines read from the "${TABS.purchases}" tab.</p>`);
-  if(!n.mapsFound) out.push(`<p>The "${TABS.suppliers}" or "${TABS.materials}" tab was not found, so supplier spellings are not merged.</p>`);
-  if(n.unmappedSup.size) out.push(`<p><b>Supplier names not in the "${TABS.suppliers}" tab</b> (shown as written; add them to the tab to merge spellings):</p><ul class="notes">${[...n.unmappedSup.entries()].map(([k,v])=>`<li>${esc(k)} (${v} lines)</li>`).join('')}</ul>`);
-  if(n.unmappedMat.size) out.push(`<p><b>Descriptions not in the "${TABS.materials}" tab</b> (counted as "Unmapped material"):</p><ul class="notes">${[...n.unmappedMat.entries()].map(([k,v])=>`<li>${esc(k)} (${v} lines)</li>`).join('')}</ul>`);
-  if(n.skipped) out.push(`<p>${n.skipped} rows skipped because the supplier name or net weight is missing.</p>`);
-  if(n.noDate) out.push(`<p>${n.noDate} rows skipped because no valid Date In, Date Invoice or Month was found.</p>`);
-  if(n.noPrice) out.push(`<p>${n.noPrice} lines have no price or total, so they count for weight but not for price.</p>`);
-  out.push(`<p>Month is taken from Date In (or Date Invoice if Date In is missing). Price per kg uses Unit Price/KG (RM); if blank, Total (RM) ÷ Net Weight. "No payment recorded" means the line has neither a Date Paid nor a Transaction Reference.</p>`);
-  out.push(`<p>Provisional tier score (0 to 100): 45% volume rank, 35% share of months with deliveries, 20% price vs market. A = 60 or more, B = 40 to 59, C = below 40.</p>`);
+  const li = m => `<ul class="notes">${[...m.entries()].map(([k,v])=>`<li>${esc(k)} ${esc(t('n_lines',{n:v}))}</li>`).join('')}</ul>`;
+  out.push(`<p>${esc(t('n_read',{n:fmt0(n.total),tab:TABS.purchases}))}</p>`);
+  if(!n.mapsFound) out.push(`<p>${esc(t('n_nomap',{a:TABS.suppliers,b:TABS.materials}))}</p>`);
+  if(n.unmappedSup.size) out.push(`<p><b>${esc(t('n_unsup',{tab:TABS.suppliers}))}</b></p>`+li(n.unmappedSup));
+  if(n.unmappedMat.size) out.push(`<p><b>${esc(t('n_unmat',{tab:TABS.materials}))}</b></p>`+li(n.unmappedMat));
+  if(n.skipped) out.push(`<p>${esc(t('n_skip',{n:n.skipped}))}</p>`);
+  if(n.noDate) out.push(`<p>${esc(t('n_nodate',{n:n.noDate}))}</p>`);
+  if(n.noPrice) out.push(`<p>${esc(t('n_noprice',{n:n.noPrice}))}</p>`);
+  out.push(`<p>${esc(t('n_method'))}</p>`);
+  out.push(`<p>${esc(t('n_tier'))}</p>`);
   document.getElementById('dataNotes').innerHTML=out.join('');
-  if(n.unmappedSup.size||n.unmappedMat.size) document.getElementById('statusBox').innerHTML=`<div class="status info">${n.unmappedSup.size} new supplier spelling(s) and ${n.unmappedMat.size} new material description(s) are not in the mapping tabs yet. See Data notes at the bottom.</div>`;
+  document.getElementById('statusBox').innerHTML = (n.unmappedSup.size||n.unmappedMat.size) ? `<div class="status info">${esc(t('info',{a:n.unmappedSup.size,b:n.unmappedMat.size}))}</div>` : '';
 }
 
-['fFrom','fTo','fGroup'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{const f=document.getElementById('fFrom'),t=document.getElementById('fTo'); if(f.value>t.value) t.value=f.value; render();}));
+['fFrom','fTo','fGroup'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{const f=document.getElementById('fFrom'),tt=document.getElementById('fTo'); if(f.value>tt.value) tt.value=f.value; render();}));
 document.getElementById('fSearch').addEventListener('input',render);
 document.getElementById('refreshBtn').addEventListener('click',load);
+document.querySelectorAll('#langSwitch button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+applyStatic();
 load();
 </script>
 </body>
